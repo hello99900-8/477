@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Jesus Clicker — Ultimate Holy Edition</title>
+<style>
+  :root{
+    --gold:#ffd700; --deep:#12001a; --accent:#7a00ff;
+    --glass: rgba(255,255,255,0.06);
+  }
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,#0b0026 0%, #1a0033 60%, #12001a 100%);font-family:Inter,system-ui,Segoe UI,Roboto,'Trebuchet MS',sans-serif;color:white;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1100px;margin:18px auto;padding:12px;display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;justify-content:center;}
+  header{width:100%;text-align:center;margin-bottom:6px;}
+  h1{margin:6px 0 0;font-size:28px;color:var(--gold);text-shadow:0 4px 30px rgba(255,215,0,0.12);letter-spacing:2px}
+  .topbar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0}
+  .toggle{background:var(--glass);border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:12px;cursor:pointer}
+  .status{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+  .stat-card{background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));padding:10px 14px;border-radius:12px;box-shadow:0 6px 30px rgba(0,0,0,0.5);min-width:120px;text-align:center}
+  .big-area{flex:1 1 420px;min-width:300px;display:flex;flex-direction:column;gap:12px;align-items:center}
+  .side{flex:1 1 300px;min-width:260px;display:flex;flex-direction:column;gap:12px}
+  /* JESUS clicker */
+  #jesus-clicker{
+    --size:clamp(72px,12vw,140px);
+    font-weight:900;
+    font-size:var(--size);
+    padding:18px 22px;
+    border-radius:18px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+    color:var(--gold);
+    text-shadow: 0 2px 12px rgba(255,240,150,0.15), 0 0 35px rgba(255,215,0,0.12);
+    border: 2px solid rgba(255,215,0,0.06);
+    cursor:pointer;
+    position:relative;
+    display:inline-flex;
+    justify-content:center;
+    align-items:center;
+    min-width:220px;
+    min-height:120px;
+    user-select:none;
+    -webkit-user-select:none;
+    transition: transform .12s ease, box-shadow .12s ease;
+    box-shadow: 0 10px 40px rgba(118,0,255,0.08), inset 0 -6px 30px rgba(255,215,0,0.02);
+  }
+  #jesus-clicker:active{transform:scale(1.06)}
+  /* wings */
+  .wing{position:absolute;pointer-events:none;opacity:0.9;}
+  .wing.left{left:-36px;top:12px;transform-origin:right center;animation:wingFloat 2.2s ease-in-out infinite;}
+  .wing.right{right:-36px;top:12px;transform-origin:left center;animation:wingFloat 2.2s ease-in-out infinite reverse;}
+  @keyframes wingFloat{0%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(6deg) translateY(-6px)}100%{transform:rotate(-6deg) translateY(0)}}
+  /* shining ring */
+  .halo{position:absolute;inset:-6px;border-radius:20px;pointer-events:none;filter:blur(14px);opacity:0.6;background:radial-gradient(circle at 50% 20%, rgba(255,240,150,0.12), transparent 35%);}
+  /* stats */
+  .stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .large-stat{font-size:18px;font-weight:700;color:var(--gold)}
+  /* progress */
+  .progress-container{width:100%;height:16px;border-radius:12px;background:rgba(255,255,255,0.04);overflow:hidden;border:1px solid rgba(255,255,255,0.03)}
+  .progress{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),#ff8a00)}
+  /* cards */
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:12px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.03)}
+  .card h3{margin:0 0 8px;color:var(--gold);font-size:18px}
+  .upgrade{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));margin-bottom:6px}
+  .upgrade .meta{font-size:13px;color:#fff}
+  .upgrade button{background: linear-gradient(90deg,#ffb86b,#ff8a00);padding:8px 12px;border-radius:10px;border:none;color:#12001a;font-weight:800;cursor:pointer}
+  .achievement{padding:8px;border-radius:10px;margin-bottom:6px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));display:flex;align-items:center;justify-content:space-between}
+  .achievement.locked{opacity:0.55}
+  .achievement.unlocked{background:linear-gradient(90deg,#8cfbae,#21d07b);color:#000;font-weight:800;box-shadow:0 6px 20px rgba(33,208,123,0.12)}
+  /* shop */
+  .shop-item{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:10px;margin-bottom:6px}
+  .shop-item button{background:#ffd700;padding:8px 12px;border:none;border-radius:8px;cursor:pointer;font-weight:800;color:#12001a}
+  /* footer controls */
+  .controls{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  /* prayer animations */
+  .prayer{position:fixed;pointer-events:none;z-index:600}
+  .cross{width:26px;height:26px;border-radius:6px;background:linear-gradient(90deg,var(--gold),#fff);box-shadow:0 0 10px rgba(255,215,0,0.4)}
+  /* responsive */
+  @media (max-width:880px){
+    .wrap{padding:8px}
+    #jesus-clicker{--size:clamp(48px,18vw,92px);min-width:180px}
+    .card{padding:10px}
+  }
+  /* shake */
+  .shake{animation:shakeAnim .5s ease; }
+  @keyframes shakeAnim{
+    0%{transform:translateY(0)}
+    25%{transform:translateY(-6px)}
+    50%{transform:translateY(3px)}
+    75%{transform:translateY(-3px)}
+    100%{transform:translateY(0)}
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Jesus Clicker — Ultimate Holy Edition</h1>
+    <div class="topbar">
+      <div class="status">
+        <div class="stat-card">Points: <div class="large-stat" id="points">0</div></div>
+        <div class="stat-card">PPC: <div class="large-stat" id="ppc">1</div></div>
+        <div class="stat-card">Prestige: <div class="large-stat" id="prestige">1×</div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="big-area">
+      <div id="jesus-clicker" aria-label="Click JESUS to earn points">
+        <div class="halo"></div>
+        <!-- SVG wings -->
+        <svg class="wing left" width="90" height="90" viewBox="0 0 120 120" fill="none" aria-hidden>
+          <path d="M110 15c-20 6-45 35-55 58 0 0 20-4 40-36s20-30 15-22z" fill="rgba(255,255,255,0.12)"/>
+          <path d="M100 45c-14 4-32 22-42 38 0 0 12-2 30-22s22-18 12-16z" fill="rgba(255,240,180,0.14)"/>
+        </svg>
+        <span id="jesus-text">JESUS</span>
+        <svg class="wing right" width="90" height="90" viewBox="0 0 120 120" fill="none" aria-hidden>
+          <path d="M10 15c20 6 45 35 55 58 0 0-20-4-40-36S10 45 10 37z" fill="rgba(255,255,255,0.12)"/>
+          <path d="M20 45c14 4 32 22 42 38 0 0-12-2-30-22S20 45 20 45z" fill="rgba(255,240,180,0.14)"/>
+        </svg>
+      </div>
+
+      <div class="stats">
+        <div class="progress-container" title="Progress toward next achievement">
+          <div id="progress" class="progress"></div>
+        </div>
+        <div class="controls">
+          <button id="musicToggle" class="toggle">Start Choir</button>
+          <button id="soundToggle" class="toggle">Sound: ON</button>
+          <button id="resetBtn" class="toggle">Reset Game</button>
+        </div>
+      </div>
+
+      <div class="card" style="width:100%">
+        <h3>Shop — Miracles & Auto Helpers</h3>
+        <div id="shop"></div>
+      </div>
+
+      <div class="card" style="width:100%">
+        <h3>End & Prestige</h3>
+        <p style="margin:6px 0;color:#ddd">Reach <strong>40,000</strong> points to win. After that, Rebirth to gain permanent multiplier.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="rebirthBtn" class="toggle">Rebirth (when eligible)</button>
+          <button id="winCelebrate" class="toggle">Show Win Message</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="card">
+        <h3>Upgrades</h3>
+        <div id="upgrades"></div>
+      </div>
+
+      <div class="card">
+        <h3>Achievements</h3>
+        <div id="achievements"></div>
+      </div>
+
+      <div class="card">
+        <h3>Quick Actions</h3>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button id="buyAllAuto" class="toggle">Buy 1 Auto-Clicker</button>
+          <button id="doublePPC" class="toggle">Temporarily Double PPC (30s)</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="prayer-root"></div>
+
+  <div id="endMessage" class="prayer" style="display:none;left:50%;top:45%;transform:translateX(-50%);z-index:9000">
+    <div style="background:rgba(0,0,0,0.8);padding:30px;border-radius:18px;color:var(--gold);font-size:28px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,0.6)">
+      ✨ Jesus loves you! You won! ✨
+      <div style="margin-top:12px">
+        <button id="closeWin" class="toggle">Close</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ============================
+   CORE GAME STATE
+   ============================ */
+const MAX_POINTS = 40000;
+let points = 0;
+let ppc = 1;                   // points per click
+let prestigeMult = 1;          // permanent multiplier from rebirths
+let autos = 0;                 // auto-clicker count
+let autoIncomePerSec = 0;      // computed
+let soundOn = true;
+let choirOn = false;
+let doubleModeActive = false;
+
+const upgradesList = [
+  { name:"Loaves & Fishes", cost:5, bonus:1 },
+  { name:"Walking on Water", cost:25, bonus:2 },
+  { name:"Turning Water to Wine", cost:60, bonus:3 },
+  { name:"Healing the Sick", cost:120, bonus:5 },
+  { name:"Casting Out Demons", cost:220, bonus:8 },
+  { name:"Feeding the Multitude", cost:380, bonus:10 },
+  { name:"Raising Lazarus", cost:700, bonus:15 },
+  { name:"Parables Power", cost:1200, bonus:20 },
+  { name:"Blessing the Children", cost:2000, bonus:25 },
+  { name:"Walking with Disciples", cost:3300, bonus:30 },
+  { name:"Sermon on the Mount", cost:5200, bonus:40 },
+  { name:"Miracles Multiplied", cost:8200, bonus:50 },
+  { name:"Cleansing the Temple", cost:12300, bonus:60 },
+  { name:"Calming the Storm", cost:18700, bonus:70 },
+  { name:"Great Commission", cost:26000, bonus:80 },
+  { name:"Transfiguration", cost:34000, bonus:100 },
+  { name:"Resurrection Power", cost:42000, bonus:120 },
+  { name:"Ascension Boost", cost:54000, bonus:150 },
+  { name:"Holy Spirit Fire", cost:70000, bonus:200 },
+  { name:"Divine Glory", cost:90000, bonus:300 }
+];
+
+const achievementsList = [
+  { name:"First Miracle", req:10, unlocked:false },
+  { name:"Helper of the Poor", req:50, unlocked:false },
+  { name:"Teacher of Nations", req:150, unlocked:false },
+  { name:"Water Walker", req:300, unlocked:false },
+  { name:"Wine Turner", req:600, unlocked:false },
+  { name:"Healer", req:1000, unlocked:false },
+  { name:"Exorcist", req:1600, unlocked:false },
+  { name:"Bread Multiplier", req:2200, unlocked:false },
+  { name:"Lazarus Raiser", req:3000, unlocked:false },
+  { name:"Sermon Master", req:4200, unlocked:false },
+  { name:"Temple Cleaner", req:6000, unlocked:false },
+  { name:"Storm Calmer", req:8000, unlocked:false },
+  { name:"Great Commissioner", req:10000, unlocked:false },
+  { name:"Transfigured", req:14000, unlocked:false },
+  { name:"Resurrector", req:18000, unlocked:false },
+  { name:"Ascender", req:22000, unlocked:false },
+  { name:"Spirit Fire", req:26000, unlocked:false },
+  { name:"Divine Glory", req:30000, unlocked:false },
+  { name:"Heavenly Hero", req:34000, unlocked:false },
+  { name:"Savior of the World", req:38000, unlocked:false }
+];
+
+/* Shop items */
+const shopItems = [
+  { id:'auto1', name:'Auto-Clicker', desc:'Passively clicks every 2s', cost:200, effect: ()=>{ autos+=1; recalcAutoIncome(); } },
+  { id:'miracle_boost', name:'Miracle Tithe', desc:'+1 permanent PPC', cost:1200, effect: ()=>{ ppc+=1; updatePPC(); } },
+  { id:'golden_altar', name:'Golden Altar', desc:'+5 permanent PPC', cost:7000, effect: ()=>{ ppc+=5; updatePPC(); } },
+  { id:'soul_shield', name:'Soul Shield', desc:'Decrease upgrade costs by 10% (one-time)', cost:15000, effect: ()=>{ discounts = Math.max( discounts - 0.1, -0.5 ); applyAllCosts(); } },
+];
+
+/* discounts state (if bought) */
+let discounts = 0; // negative reduces cost: -0.1 means cost * 0.9
+
+/* ============================
+   DOM refs
+   ============================ */
+const pointsEl = document.getElementById('points');
+const ppcEl = document.getElementById('ppc');
+const prestigeEl = document.getElementById('prestige');
+const progressEl = document.getElementById('progress');
+const jesusEl = document.getElementById('jesus-clicker');
+const upgradesEl = document.getElementById('upgrades');
+const achievementsEl = document.getElementById('achievements');
+const shopEl = document.getElementById('shop');
+const musicBtn = document.getElementById('musicToggle');
+const soundBtn = document.getElementById('soundToggle');
+const rebirthBtn = document.getElementById('rebirthBtn');
+const endMsgBox = document.getElementById('endMessage');
+const closeWinBtn = document.getElementById('closeWin');
+const buyAutoBtn = document.getElementById('buyAllAuto');
+const doubleBtn = document.getElementById('doublePPC');
+const resetBtn = document.getElementById('resetBtn');
+const winCelebrate = document.getElementById('winCelebrate');
+
+/* ============================
+   RENDER UI
+   ============================ */
+function renderUpgrades(){
+  upgradesEl.innerHTML = '';
+  upgradesList.forEach((u, i)=>{
+    const cost = Math.max(1, Math.floor(u.cost * (1+discounts)));
+    const div = document.createElement('div');
+    div.className = 'upgrade';
+    div.innerHTML = `<div>
+      <div style="font-weight:800">${u.name}</div>
+      <div class="meta">+${u.bonus} p/c • Cost: ${cost.toLocaleString()}</div>
+    </div>
+    <div><button ${points < cost ? 'disabled' : ''} data-index="${i}">Buy</button></div>`;
+    const btn = div.querySelector('button');
+    btn.onclick = ()=>{ if(points>=cost){ spend(cost); ppc += u.bonus; u.cost = Math.floor(u.cost * 1.6); updatePPC(); renderUpgrades(); playSFX('shop'); } else flashFail(); };
+    upgradesEl.appendChild(div);
+  });
+}
+
+function renderAchievements(){
+  achievementsEl.innerHTML = '';
+  achievementsList.forEach((a,i)=>{
+    const div = document.createElement('div');
+    div.className = 'achievement ' + (a.unlocked ? 'unlocked' : 'locked');
+    div.innerHTML = `<div style="font-weight:700">${a.name}</div><div style="font-size:12px;color:rgba(255,255,255,0.8)">${a.unlocked ? 'Unlocked' : 'Need '+a.req.toLocaleString()}</div>`;
+    achievementsEl.appendChild(div);
+  });
+}
+
+function renderShop(){
+  shopEl.innerHTML = '';
+  shopItems.forEach(it=>{
+    const div = document.createElement('div');
+    div.className = 'shop-item';
+    div.innerHTML = `<div>
+      <div style="font-weight:800">${it.name}</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.85)">${it.desc}</div>
+    </div>
+    <div><button ${points < it.cost ? 'disabled' : ''} data-id="${it.id}">${it.cost.toLocaleString()}</button></div>`;
+    const btn = div.querySelector('button');
+    btn.onclick = ()=>{ if(points >= it.cost){ spend(it.cost); it.effect(); renderShop(); renderUpgrades(); playSFX('shop'); } else flashFail(); };
+    shopEl.appendChild(div);
+  });
+}
+
+/* ============================
+   CORE FUNCTIONS
+   ============================ */
+function spend(amount){ points = Math.max(0, points - amount); updatePoints(); }
+function earn(amount){ points = Math.min(MAX_POINTS, points + amount); updatePoints(); }
+function updatePoints(){ pointsEl.textContent = points.toLocaleString(); updateProgress(); renderUpgrades(); renderShop(); renderAchievements(); if(points >= MAX_POINTS){ celebrateWin(); } }
+function updatePPC(){ ppcEl.textContent = ppc.toLocaleString(); }
+function updatePrestige(){ prestigeEl.textContent = prestigeMult + '×'; }
+
+function updateProgress(){
+  const next = achievementsList.find(a=>!a.unlocked);
+  if(next){
+    const pct = Math.min(100, (points / next.req)*100);
+    progressEl.style.width = pct + '%';
+  } else { progressEl.style.width = '100%'; }
+}
+
+/* ============================
+   CLICK / FLYING POINTS / ANIM
+   ============================ */
+function spawnFlying(x,y,txt){
+  const el = document.createElement('div');
+  el.className = 'flying';
+  el.textContent = txt;
+  // offset so it is visible on mobile / near center
+  el.style.left = (x ? x : window.innerWidth/2) + 'px';
+  el.style.top = (y ? y : window.innerHeight/2) + 'px';
+  document.body.appendChild(el);
+  setTimeout(()=> el.remove(), 900);
+}
+
+jesusEl.addEventListener('pointerdown', (ev)=>{
+  // pointer provides coordinates
+  const x = ev.clientX || window.innerWidth/2;
+  const y = ev.clientY || window.innerHeight/2;
+  const amount = Math.floor(ppc * prestigeMult * (doubleModeActive ? 2 : 1));
+  earn(amount);
+  spawnFlying(x, y, '+' + amount.toLocaleString());
+  if(soundOn) playSFX('click');
+  pulseElement(jesusEl, 120);
+});
+
+/* ============================
+   ACHIEVEMENT CHECK
+   ============================ */
+function checkAchievements(){
+  achievementsList.forEach((a,i)=>{
+    if(!a.unlocked && points >= a.req){
+      a.unlocked = true;
+      renderAchievements();
+      // prayer beams & sound
+      spawnPrayer();
+      if(soundOn) playSFX('unlock');
+      pulseElement(document.body, 200, 'shake');
+    }
+  });
+}
+
+/* ============================
+   SHOP & AUTOS
+   ============================ */
+function recalcAutoIncome(){
+  autoIncomePerSec = autos * Math.max(1, Math.floor((ppc * 0.6)));
+}
+function buyAuto(){
+  const autoCost = Math.floor(200 * Math.pow(1.35, autos));
+  if(points >= autoCost){
+    spend(autoCost);
+    autos++;
+    recalcAutoIncome();
+    playSFX('shop');
+    renderShop();
+    // show small prayer
+    spawnPrayer();
+  } else flashFail();
+}
+
+/* build shop render that also allows buying autos directly */
+function renderShop(){
+  shopEl.innerHTML = '';
+  // auto-clicker shop entry
+  const autoCost = Math.floor(200 * Math.pow(1.35, autos));
+  const autoDiv = document.createElement('div');
+  autoDiv.className = 'shop-item';
+  autoDiv.innerHTML = `<div><div style="font-weight:800">Auto-Clicker</div><div style="font-size:12px">Passively clicks (cost rises)</div></div>
+  <div><button ${points < autoCost ? 'disabled' : ''} id="buyAuto">${autoCost.toLocaleString()}</button></div>`;
+  shopEl.appendChild(autoDiv);
+  document.getElementById('buyAuto').onclick = ()=>{ if(points >= autoCost){ spend(autoCost); autos++; recalcAutoIncome(); playSFX('shop'); renderShop(); } else flashFail(); };
+
+  // other items
+  shopItems.forEach(it=>{
+    const btnState = points < it.cost ? 'disabled' : '';
+    const div = document.createElement('div');
+    div.className = 'shop-item';
+    div.innerHTML = `<div><div style="font-weight:800">${it.name}</div><div style="font-size:12px">${it.desc}</div></div>
+      <div><button ${btnState} data-id="${it.id}">${it.cost.toLocaleString()}</button></div>`;
+    const btn = div.querySelector('button');
+    btn.onclick = ()=>{
+      if(points >= it.cost){
+        spend(it.cost); it.effect(); renderShop(); renderUpgrades(); playSFX('shop');
+      } else flashFail();
+    };
+    shopEl.appendChild(div);
+  });
+}
+
+/* ============================
+   REBIRTH / PRESTIGE
+   ============================ */
+function canRebirth(){ return points >= MAX_POINTS; }
+function rebirth(){
+  if(!canRebirth()){ flashFail('Reach 40,000 to Rebirth'); return; }
+  prestigeMult += 1;
+  // reward small permanent bonus: extra ppc
+  ppc += Math.max(1, Math.floor(prestigeMult/2));
+  // reset points and most state but keep prestige and permanent ppc increases
+  points = 0; autos = 0; discounts = 0; renderShop(); renderUpgrades(); renderAchievements();
+  recalcAutoIncome();
+  updatePPC(); updatePrestige(); updatePoints();
+  playSFX('prestige');
+  spawnPrayer(true);
+  pulseElement(document.body, 250, 'shake');
+}
+
+/* ============================
+   CELEBRATE / WIN
+   ============================ */
+function celebrateWin(){
+  // show win message modal
+  endMsgBox.style.display = 'block';
+  playChoir(true); // auto-start choir on win
+  pulseElement(endMsgBox, 400, 'shake');
+  spawnPrayer(true);
+}
+document.getElementById('closeWin').onclick = ()=>{ endMsgBox.style.display='none'; };
+
+/* ============================
+   UTILS / EFFECTS
+   ============================ */
+function pulseElement(el, ms=150, addClass=''){
+  if(addClass){ el.classList.add(addClass); setTimeout(()=>el.classList.remove(addClass), ms+100); }
+  el.animate([{transform:'scale(1)'},{transform:'scale(1.03)'},{transform:'scale(1)'}], {duration:ms, easing:'ease-out'});
+}
+function flashFail(msg='Not enough points!'){
+  if(soundOn) playSFX('fail');
+  const f = document.createElement('div');
+  f.textContent = msg;
+  f.style.position='fixed'; f.style.left='50%'; f.style.top='8%'; f.style.transform='translateX(-50%)';
+  f.style.background='rgba(255,40,40,0.9)'; f.style.color='white'; f.style.padding='8px 12px'; f.style.borderRadius='8px';
+  document.body.appendChild(f); setTimeout(()=>f.remove(),900);
+}
+
+/* prayer beams & crosses */
+function spawnPrayer(big=false){
+  const root = document.getElementById('prayer-root');
+  const count = big ? 12 : 6;
+  for(let i=0;i<count;i++){
+    const el = document.createElement('div');
+    el.className = 'prayer';
+    const x = Math.random()*window.innerWidth;
+    const y = Math.random()*window.innerHeight;
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.style.opacity = 0;
+    // create cross
+    const cross = document.createElement('div');
+    cross.className = 'cross';
+    cross.style.transform = `rotate(${Math.random()*360}deg)`;
+    cross.style.opacity = 0.9;
+    el.appendChild(cross);
+    document.body.appendChild(el);
+    // animate fade-in and up
+    el.animate([{opacity:0, transform:'translateY(10px) scale(0.9)'},{opacity:0.95, transform:'translateY(-10px) scale(1.1)'},{opacity:0, transform:'translateY(-60px) scale(1.2)'}], {duration:1200 + Math.random()*400, easing:'ease-out'});
+    setTimeout(()=>{ try{ el.remove(); }catch(e){} }, 1600);
+  }
+}
+
+/* spawn particles at start */
+(function spawnParticles(){
+  for(let i=0;i<40;i++){
+    const el = document.createElement('div');
+    el.className='particle';
+    el.style.left = Math.random()*100 + 'vw';
+    el.style.top = Math.random()*100 + 'vh';
+    const s = (Math.random()*3)+1;
+    el.style.width = s + 'px';
+    el.style.height = s + 'px';
+    el.style.opacity = (Math.random()*0.6)+0.2;
+    el.style.animationDuration = (8+Math.random()*6) + 's';
+    document.body.appendChild(el);
+  }
+})();
+
+/* ============================
+   AUTO CLICKER LOOP
+   ============================ */
+setInterval(()=>{
+  if(autos > 0){
+    // autos give a click each, scaled by ppc
+    const perAuto = Math.max(1, Math.floor(ppc * 0.5));
+    earn( Math.floor((autos * perAuto) * (doubleModeActive ? 2 : 1)) );
+    spawnFlying(window.innerWidth*0.5, window.innerHeight*0.5, `+${(autos * perAuto).toLocaleString()}`);
+  }
+}, 2000);
+
+/* ============================
+   PERIODIC CHECKS
+   ============================ */
+setInterval(()=>{
+  checkAchievements();
+  // keep UI in sync
+  updatePoints();
+}, 600);
+
+/* ============================
+   SOUND: WebAudio synths (no external files)
+   ============================ */
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+let choirNodes = [];
+function playSFX(type){
+  if(!soundOn) return;
+  const now = audioCtx.currentTime;
+  const gain = audioCtx.createGain(); gain.connect(audioCtx.destination);
+  if(type === 'click'){
+    // short bell
+    const o = audioCtx.createOscillator();
+    o.type='sine'; o.frequency.setValueAtTime(880, now);
+    const o2 = audioCtx.createOscillator(); o2.type='sine'; o2.frequency.setValueAtTime(1320, now);
+    const g2 = audioCtx.createGain();
+    g2.gain.value = 0.001;
+    o.connect(g2); o2.connect(g2); g2.connect(gain);
+    gain.gain.setValueAtTime(0.001, now); gain.gain.exponentialRampToValueAtTime(0.25, now+0.01);
+    g2.gain.setValueAtTime(0.3, now); g2.gain.exponentialRampToValueAtTime(0.001, now+0.3);
+    o.start(now); o2.start(now);
+    o.stop(now+0.35); o2.stop(now+0.35);
+  } else if(type === 'unlock'){
+    const o = audioCtx.createOscillator(); o.type='triangle'; o.frequency.value=440;
+    o.connect(gain); gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.6, now+0.02); gain.gain.exponentialRampToValueAtTime(0.001, now+0.9);
+    o.start(now); o.stop(now+0.9);
+  } else if(type === 'shop'){
+    const o = audioCtx.createOscillator(); o.type='sawtooth'; o.frequency.value=660;
+    o.connect(gain); gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.35, now+0.02); gain.gain.exponentialRampToValueAtTime(0.001, now+0.5);
+    o.start(now); o.stop(now+0.5);
+  } else if(type === 'prestige'){
+    // descending chime
+    const freqs = [1200,900,600,400];
+    freqs.forEach((f,i)=>{
+      const o = audioCtx.createOscillator(); o.type='sine'; o.frequency.value=f;
+      const g = audioCtx.createGain(); o.connect(g); g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0.001, now + i*0.08); g.gain.linearRampToValueAtTime(0.45, now + i*0.08 + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i*0.08 + 0.6);
+      o.start(now + i*0.08); o.stop(now + i*0.08 + 0.7);
+    });
+  } else if(type === 'fail'){
+    const o = audioCtx.createOscillator(); o.type='square'; o.frequency.value=120;
+    const g = audioCtx.createGain(); o.connect(g); g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.25, now+0.02); g.gain.exponentialRampToValueAtTime(0.001, now+0.25);
+    o.start(now); o.stop(now+0.25);
+  }
+}
+
+/* Choir pad synth: user must start audio by clicking Start Choir (due to autoplay policy) */
+function startChoir(){
+  if(choirOn) return;
+  // build a lush pad with multiple oscillators and gentle LFO
+  const master = audioCtx.createGain(); master.gain.value = 0.000; master.connect(audioCtx.destination);
+  const reverb = audioCtx.createConvolver(); // we won't supply impulse, but it's ok; just use master
+  // create a few oscillators
+  const freqs = [110, 165, 220];
+  freqs.forEach((f,i)=>{
+    const o = audioCtx.createOscillator();
+    o.type = i===1 ? 'sawtooth' : 'triangle';
+    o.frequency.value = f;
+    const g = audioCtx.createGain();
+    g.gain.value = 0.0008;
+    o.connect(g); g.connect(master);
+    o.start();
+    choirNodes.push({osc:o,gain:g});
+  });
+  // slow pad swell
+  master.gain.linearRampToValueAtTime(0.45, audioCtx.currentTime + 3);
+  choirOn = true;
+  musicBtn.textContent = 'Stop Choir';
+}
+function stopChoir(){
+  if(!choirOn) return;
+  choirNodes.forEach(n=>{
+    try{
+      n.gain.gain.linearRampToValueAtTime(0.00001, audioCtx.currentTime+1);
+      n.osc.stop(audioCtx.currentTime+1.2);
+    }catch(e){}
+  });
+  choirNodes = [];
+  choirOn = false;
+  musicBtn.textContent = 'Start Choir';
+}
+
+/* ============================
+   EVENTS: Buttons
+   ============================ */
+musicBtn.onclick = ()=> {
+  if(!choirOn){
+    // resume audio context if suspended (user gesture)
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    startChoir();
+  } else stopChoir();
+};
+soundBtn.onclick = ()=>{ soundOn = !soundOn; soundBtn.textContent = 'Sound: ' + (soundOn ? 'ON' : 'OFF'); };
+rebirthBtn.onclick = ()=>{ rebirth(); };
+buyAutoBtn.onclick = ()=>{ buyAuto(); };
+doubleBtn.onclick = ()=>{
+  if(doubleModeActive){ doubleModeActive = false; doubleBtn.textContent = 'Temporarily Double PPC (30s)'; }
+  else {
+    doubleModeActive = true;
+    doubleBtn.textContent = 'Double ON (30s)';
+    setTimeout(()=>{ doubleModeActive = false; doubleBtn.textContent = 'Temporarily Double PPC (30s)'; }, 30000);
+  }
+  playSFX('shop');
+};
+resetBtn.onclick = ()=>{ if(confirm('Reset everything?')) location.reload(); };
+winCelebrate.onclick = ()=> celebrateWin();
+
+/* rebirth "shortcut" from UI */
+document.getElementById('rebirthBtn').addEventListener('click', ()=>{
+  if(canRebirth()) rebirth();
+  else flashFail('You must reach 40,000 points to Rebirth!');
+});
+
+/* buy one auto */
+document.getElementById('buyAllAuto').addEventListener('click', buyAuto);
+
+/* render initial UI */
+renderUpgrades(); renderAchievements(); renderShop(); updatePoints(); updatePPC(); updatePrestige();
+
+/* helper to apply discounts */
+function applyAllCosts(){
+  // re-render upgrades so costs reflect discount
+  renderUpgrades();
+}
+
+/* small helper to show 'pulse' on important UI changes */
+function pulseUI(){
+  document.querySelectorAll('.stat-card').forEach(el=> pulseElement(el,120));
+}
+
+/* ============================
+   keyboard / accessibility
+   ============================ */
+document.addEventListener('keydown', (e)=>{
+  if(e.key === ' '){ // space to click
+    e.preventDefault();
+    jesusEl.dispatchEvent(new PointerEvent('pointerdown', {clientX: window.innerWidth/2, clientY: window.innerHeight/2}));
+  }
+});
+
+/* ============================
+   final helper functions
+   ============================ */
+function playChoir(forceOn=false){
+  if(forceOn){
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    startChoir();
+  } else {
+    if(choirOn) stopChoir(); else startChoir();
+  }
+}
+
+/* make sure UI updates */
+function updatePoints(){
+  pointsEl.textContent = points.toLocaleString();
+  ppcEl.textContent = ppc.toLocaleString();
+  prestigeEl.textContent = prestigeMult + '×';
+  renderUpgrades(); renderShop(); renderAchievements(); updateProgress();
+}
+
+/* spawn flying with friendly wrapper */
+function spawnFlying(x,y,text){
+  spawnFlyingBase(x,y,text);
+}
+function spawnFlyingBase(x,y,text){
+  const el = document.createElement('div'); el.className='flying'; el.textContent = text;
+  // small offset
+  el.style.left = (x - 20) + 'px';
+  el.style.top = (y - 40) + 'px';
+  document.body.appendChild(el);
+  setTimeout(()=> el.remove(), 900);
+}
+
+/* ============================
+   init complete
+   ============================ */
+
+</script>
+</body>
+</html>
